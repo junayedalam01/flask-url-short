@@ -27,7 +27,7 @@
         --err: #ff8a80;
       }
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       background: var(--bg);
@@ -91,25 +91,56 @@
   {% if recent %}
     <h2>Recent links</h2>
     <table>
-      <tr><th>Short</th><th>Original</th><th>Clicks</th></tr>
-      {% for r in recent %}
-      <tr>
-        <td><a href="{{ host }}{{ r.code }}" target="_blank" rel="noopener">{{ r.code }}</a></td>
-        <td class="url" title="{{ r.original_url }}">{{ r.original_url }}</td>
-        <td>{{ r.clicks }}</td>
-      </tr>
-      {% endfor %}
+      <thead>
+        <tr><th>Short</th><th>Original</th><th>Clicks</th></tr>
+      </thead>
+      <tbody>
+        {% for r in recent %}
+        <tr>
+          <td><a href="{{ host.rstrip('/') }}/{{ r.code }}" target="_blank" rel="noopener">{{ r.code }}</a></td>
+          <td class="url" title="{{ r.original_url }}">{{ r.original_url }}</td>
+          <td>{{ r.clicks }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
     </table>
   {% endif %}
 </main>
 
 <script>
   function copyLink(btn) {
-    var text = document.getElementById("short").textContent;
-    navigator.clipboard.writeText(text).then(function () {
+    var linkEl = document.getElementById("short");
+    if (!linkEl) return;
+    var text = linkEl.textContent.trim();
+
+    function showCopied() {
       btn.textContent = "Copied";
       setTimeout(function () { btn.textContent = "Copy"; }, 1500);
-    });
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showCopied).catch(function () {
+        fallbackCopy(text, showCopied);
+      });
+    } else {
+      fallbackCopy(text, showCopied);
+    }
+  }
+
+  function fallbackCopy(text, onDone) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      onDone();
+    } finally {
+      document.body.removeChild(ta);
+    }
   }
 </script>
 </body>
