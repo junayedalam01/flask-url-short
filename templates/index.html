@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shorten a link</title>
+  <style>
+    :root {
+      --bg: #f2f5f7;
+      --ink: #14232e;
+      --muted: #5b6b77;
+      --line: #cdd7de;
+      --accent: #0b6e8a;
+      --accent-ink: #ffffff;
+      --ok-bg: #e3f3ec;
+      --err: #a3261f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101a21;
+        --ink: #e8eef2;
+        --muted: #92a3af;
+        --line: #2a3a46;
+        --accent: #4cc2e0;
+        --accent-ink: #08222b;
+        --ok-bg: #16352b;
+        --err: #ff8a80;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    main { max-width: 640px; margin: 0 auto; padding: 56px 20px; }
+    h1 { font-size: 2rem; margin: 0 0 8px; }
+    p.sub { color: var(--muted); margin: 0 0 28px; }
+    form { display: flex; gap: 8px; }
+    input[type=text] {
+      flex: 1; min-width: 0; padding: 12px 14px; font-size: 1rem;
+      border: 1px solid var(--line); border-radius: 6px;
+      background: transparent; color: var(--ink);
+    }
+    input[type=text]:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    button {
+      padding: 12px 20px; font-size: 1rem; font-weight: 600; cursor: pointer;
+      background: var(--accent); color: var(--accent-ink);
+      border: 0; border-radius: 6px;
+    }
+    .result {
+      margin-top: 20px; padding: 14px; border-radius: 6px;
+      background: var(--ok-bg); display: flex; gap: 8px; align-items: center;
+    }
+    .result a { flex: 1; word-break: break-all; color: var(--ink); font-weight: 600; }
+    .result button { padding: 8px 14px; font-size: .9rem; }
+    .error { margin-top: 16px; color: var(--err); }
+    h2 { font-size: 1.1rem; margin: 44px 0 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+    td.url { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+    @media (max-width: 480px) { form { flex-direction: column; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Shorten a link</h1>
+  <p class="sub">Paste a long URL and get a short one.</p>
+
+  <form method="post">
+    <input type="text" name="url" placeholder="https://example.com/very/long/link"
+           aria-label="Link to shorten" required autofocus>
+    <button type="submit">Shorten</button>
+  </form>
+
+  {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  {% if short_url %}
+    <div class="result">
+      <a id="short" href="{{ short_url }}" target="_blank" rel="noopener">{{ short_url }}</a>
+      <button type="button" onclick="copyLink(this)">Copy</button>
+    </div>
+  {% endif %}
+
+  {% if recent %}
+    <h2>Recent links</h2>
+    <table>
+      <tr><th>Short</th><th>Original</th><th>Clicks</th></tr>
+      {% for r in recent %}
+      <tr>
+        <td><a href="{{ host }}{{ r.code }}" target="_blank" rel="noopener">{{ r.code }}</a></td>
+        <td class="url" title="{{ r.original_url }}">{{ r.original_url }}</td>
+        <td>{{ r.clicks }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+</main>
+
+<script>
+  function copyLink(btn) {
+    var text = document.getElementById("short").textContent;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+    });
+  }
+</script>
+</body>
+</html>
